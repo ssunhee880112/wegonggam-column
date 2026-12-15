@@ -1,0 +1,90 @@
+<!--
+	=====================================================================
+	WE공감내과 홈페이지(JSP) 메인에 "최신 의학칼럼"을 보여주는 위젯
+	---------------------------------------------------------------------
+	사용법
+	1) 아래 <section> ~ </script> 전체를 index.jsp 의 원하는 위치에 붙여넣습니다.
+	2) data-blog 값을 실제 칼럼 사이트 주소로 바꿉니다. (끝에 / 없이)
+	   예) https://column.wegonggam.com  또는  https://www.wegonggam.com/column
+	3) 워드프레스의 고유주소(설정 > 고유주소)가 '기본'이 아니어야 합니다. ('글 이름' 권장)
+	- 워드프레스 REST API(/wp-json/wp/v2/posts)를 읽어 최신 글 4개를 카드로 표시합니다.
+	- 칼럼 사이트에 접속이 안 되면 위젯은 조용히 숨겨집니다.
+	=====================================================================
+-->
+<section class="wgg-cw" data-blog="https://column.wegonggam.com" data-count="4" hidden>
+	<div class="wgg-cw__head">
+		<p class="wgg-cw__eyebrow">MEDICAL COLUMN</p>
+		<h2 class="wgg-cw__title">WE공감 의학칼럼</h2>
+		<a class="wgg-cw__more" href="#" target="_blank" rel="noopener">전체 보기 +</a>
+	</div>
+	<div class="wgg-cw__list"></div>
+</section>
+
+<style>
+.wgg-cw { max-width: 1200px; margin: 60px auto; padding: 0 20px; font-family: "Noto Sans KR", "맑은 고딕", sans-serif; box-sizing: border-box; }
+.wgg-cw * { box-sizing: border-box; }
+.wgg-cw__head { position: relative; text-align: center; margin-bottom: 28px; }
+.wgg-cw__eyebrow { margin: 0; font-size: 13px; letter-spacing: .2em; color: #ef7d22; font-weight: 700; }
+.wgg-cw__title { margin: 6px 0 0; font-size: 30px; color: #333; font-weight: 700; }
+.wgg-cw__more { position: absolute; right: 0; bottom: 6px; font-size: 14px; color: #777; text-decoration: none; }
+.wgg-cw__more:hover { color: #ef7d22; }
+.wgg-cw__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.wgg-cw__card { display: flex; flex-direction: column; border: 1px solid #e9e6e2; border-radius: 12px; overflow: hidden; background: #fff; color: #333; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.wgg-cw__card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0,0,0,.08); }
+.wgg-cw__thumb { aspect-ratio: 16 / 10; background: #f8f6f3 center / cover no-repeat; position: relative; }
+.wgg-cw__thumb--auto::after { content: "COLUMN"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; letter-spacing: .2em; color: var(--c); opacity: .7; }
+.wgg-cw__body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+.wgg-cw__cat { align-self: flex-start; padding: 3px 8px; border-radius: 5px; font-size: 12px; font-weight: 700; color: var(--c); background: #f8f6f3; }
+.wgg-cw__name { margin: 10px 0 6px; font-size: 16px; line-height: 1.45; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wgg-cw__date { margin-top: auto; font-size: 13px; color: #999; }
+@media (max-width: 960px) { .wgg-cw__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+	.wgg-cw__title { font-size: 23px; }
+	.wgg-cw__more { position: static; display: inline-block; margin-top: 8px; }
+	.wgg-cw__list { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<script>
+(function () {
+	var box = document.querySelector('.wgg-cw');
+	if (!box || !window.fetch) { return; }
+	var blog = box.getAttribute('data-blog').replace(/\/$/, '');
+	var count = box.getAttribute('data-count') || 4;
+	box.querySelector('.wgg-cw__more').href = blog + '/';
+
+	function esc(s) {
+		var d = document.createElement('div');
+		d.textContent = s || '';
+		return d.innerHTML;
+	}
+	function strip(html) {
+		var d = document.createElement('div');
+		d.innerHTML = html || '';
+		return d.textContent || '';
+	}
+
+	fetch(blog + '/wp-json/wp/v2/posts?per_page=' + count + '&_fields=id,link,date,title,wgg_card')
+		.then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+		.then(function (posts) {
+			if (!posts.length) { return; }
+			var html = posts.map(function (p) {
+				var c = p.wgg_card || {};
+				var color = c.color || '#ef7d22';
+				var thumb = c.thumb
+					? '<div class="wgg-cw__thumb" style="background-image:url(\'' + encodeURI(c.thumb) + '\')"></div>'
+					: '<div class="wgg-cw__thumb wgg-cw__thumb--auto" style="background:' + color + '1f"></div>';
+				return '<a class="wgg-cw__card" style="--c:' + color + '" href="' + esc(p.link) + '" target="_blank" rel="noopener">' +
+					thumb +
+					'<div class="wgg-cw__body">' +
+					(c.category ? '<span class="wgg-cw__cat">' + esc(c.category) + '</span>' : '') +
+					'<h3 class="wgg-cw__name">' + esc(strip(p.title.rendered)) + '</h3>' +
+					'<span class="wgg-cw__date">' + p.date.slice(0, 10).replace(/-/g, '.') + '</span>' +
+					'</div></a>';
+			}).join('');
+			box.querySelector('.wgg-cw__list').innerHTML = html;
+			box.hidden = false;
+		})
+		.catch(function () { /* 칼럼 사이트 접속 실패 시 위젯 숨김 유지 */ });
+})();
+</script>

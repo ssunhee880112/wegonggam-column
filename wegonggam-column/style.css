@@ -1,0 +1,13 @@
+/*
+Theme Name: WE공감내과 의학칼럼
+Theme URI: https://www.wegonggam.com/
+Description: 위(WE)공감내과의원 의학칼럼(웹블로그) 전용 워드프레스 테마. 저널형 구성(칼럼 목록·검색·주제칩 / 소개 배너 / 위치·진료시간·연락처 / 분야별 안내 / 자주 묻는 질문 / 내원 안내). 병원 홈페이지 메뉴 구조(위공감내과·건강검진센터·내과클리닉·소화기클리닉·영양수액클리닉·예방접종)를 칼럼 카테고리로 사용합니다. 테마 활성화 시 카테고리와 메뉴가 자동 생성됩니다.
+Version: 1.0.0
+Requires at least: 6.0
+Requires PHP: 7.4
+Author: WE공감내과
+Text Domain: wegonggam-column
+License: GNU General Public License v2 or later
+*/
+
+/* 실제 스타일은 assets/css/main.css 에 있습니다. */
